@@ -16,7 +16,7 @@
 # 單元與 API 測試（11 個檔案、125 項測試）
 npm run test:unit
 
-# 結帳、訂單、DB、庫存、回滾與綠界整合測試（14 項測試）
+# 結帳、訂單、DB、庫存、回滾與綠界整合測試（2 個檔案、22 項測試）
 npm run test:integration
 
 # 已另行啟動 http://localhost:3001 後，執行真實付款 E2E
@@ -151,7 +151,12 @@ Integration Test 中有兩層防護：
 
 ## Integration Test
 
-主測試檔：`tests/integration/order-checkout.integration.test.js`
+測試檔：
+
+- `tests/integration/order-checkout.integration.test.js`：結帳主流程，情境如下表。
+- `tests/integration/five-errors.integration.test.js`：`docs/ai-review.md` 五個主要錯誤的回歸測試，經由 API 驗證他人訂單回 404、1,500／1,499 元的宅配運費、缺少 CheckMacValue 的已付款回應、購物車無效數量，並掃描 `tests/` 是否有被跳過或只跑單一的測試。
+
+`order-checkout.integration.test.js` 的情境：
 
 | 情境 | 主要斷言 |
 |------|----------|
