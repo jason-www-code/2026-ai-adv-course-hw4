@@ -40,6 +40,7 @@
 │   │   ├── coupon.js               # 優惠碼純邏輯：規則、使用條件與折扣金額
 │   │   ├── ecpay.js                # 綠界 ECPay 工具：CheckMacValue 簽章、URL 編碼、AIO 表單產生、QueryTradeInfo 查詢
 │   │   ├── shipping.js             # 配送費用純邏輯：基本運費、免運門檻、偏遠/急件附加費
+│   │   ├── orderQuery.js           # 我的訂單列表查詢參數：status、page、limit 驗證與上限
 │   │   ├── productionConfig.js     # 正式環境啟動檢查：拒絕範本 JWT_SECRET 與預設管理員密碼
 │   │   └── validators.js           # 共用輸入驗證：非空字串、選填字串、正整數
 │   ├── services/
@@ -121,6 +122,7 @@
     ├── products.test.js            # 商品 API 測試
     ├── cart.test.js                # 購物車 API 測試
     ├── orders.test.js              # 訂單 API 測試
+    ├── orderList.test.js           # 我的訂單列表：篩選、分頁與訂單頁載入
     ├── adminProducts.test.js       # 後台商品 API 測試
     ├── adminOrders.test.js         # 後台訂單 API 測試
     ├── pages.test.js               # 頁面路由測試：付款參數、渲染錯誤
@@ -189,7 +191,7 @@ server.js
 | 方法 | 路徑 | 認證 | 說明 | 檔案 |
 |------|------|------|------|------|
 | POST | `/api/orders` | JWT | 從購物車建立訂單（伺服器重算運費與總額） | orderRoutes.js |
-| GET | `/api/orders` | JWT | 自己的訂單列表 | orderRoutes.js |
+| GET | `/api/orders` | JWT | 自己的訂單列表（分頁 + 狀態篩選） | orderRoutes.js |
 | GET | `/api/orders/:id` | JWT | 訂單詳情 | orderRoutes.js |
 | PATCH | `/api/orders/:id/pay` | JWT | 模擬付款（僅 `NODE_ENV=test`，其他環境 404） | orderRoutes.js |
 | POST | `/api/orders/:id/check-payment` | JWT | 查詢綠界付款狀態 | orderRoutes.js |

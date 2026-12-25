@@ -16,6 +16,7 @@ const {
   createOrderFromCart
 } = require('../services/orderService');
 const { isTradePaid, markOrderPaid } = require('../services/paymentService');
+const { parseOrderListQuery } = require('../utils/orderQuery');
 const { isNonEmptyString, isOptionalString } = require('../utils/validators');
 
 const router = express.Router();
@@ -254,6 +255,25 @@ router.post('/', (req, res) => {
  *     tags: [Orders]
  *     security:
  *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [pending, paid, failed]
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         description: 每頁筆數，超過 50 以 50 計
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 10
  *     responses:
  *       200:
  *         description: 成功
@@ -290,19 +310,41 @@ router.post('/', (req, res) => {
  *                             type: string
  *                           created_at:
  *                             type: string
+ *                     pagination:
+ *                       type: object
+ *                       properties:
+ *                         total:
+ *                           type: integer
+ *                         page:
+ *                           type: integer
+ *                         limit:
+ *                           type: integer
+ *                         totalPages:
+ *                           type: integer
  *                 error:
  *                   type: string
  *                   nullable: true
  *                 message:
  *                   type: string
+ *       400:
+ *         description: status 不在允許值內，或 page、limit 不是正整數
  *       401:
  *         description: 未登入或 Token 無效
  */
 router.get('/', (req, res) => {
-  const orders = listOrdersForUser(req.user.userId);
+  const query = parseOrderListQuery(req.query);
+  if (query.error) {
+    return res.status(400).json({ data: null, error: query.error, message: query.message });
+  }
+
+  const { page, limit } = query;
+  const { orders, total } = listOrdersForUser(req.user.userId, query);
 
   res.json({
-    data: { orders: orders.map(serializeOrder) },
+    data: {
+      orders: orders.map(serializeOrder),
+      pagination: { total, page, limit, totalPages: Math.ceil(total / limit) }
+    },
     error: null,
     message: '成功'
   });

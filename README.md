@@ -57,7 +57,7 @@ npm run start           # http://localhost:3001
 |------|------|
 | `npm run test:unit` | Unit／API 測試 |
 | `npm run test:integration` | 結帳、DB、庫存、回滾與綠界整合測試 |
-| `npm run test:acceptance` | 3 個 Issue 的驗收測試（對應的 Issue 完成後才會通過；目前已完成優惠碼 `coupon`） |
+| `npm run test:acceptance` | 3 個 Issue 的驗收測試（對應的 Issue 完成後才會通過；目前已完成優惠碼 `coupon`、訂單篩選 `order-filter`） |
 | `npm run test:acceptance -- coupon` | 只執行指定檔名的驗收測試（`coupon`、`cancel-order`、`order-filter`） |
 
 GitHub Actions（`.github/workflows/test.yml`）只執行 `test:unit` 與 `test:integration`，不執行驗收測試與 E2E。

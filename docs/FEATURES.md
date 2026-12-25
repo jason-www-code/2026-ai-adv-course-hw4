@@ -14,7 +14,7 @@
 | 後台訂單管理 | ✅ 完成 | 訂單查詢與狀態篩選 |
 | 前台頁面 | ✅ 完成 | EJS + Tailwind CSS |
 | 後台頁面 | ✅ 完成 | EJS + Tailwind CSS |
-| 測試 | ✅ 完成 | 90 項 Unit/API + 14 項 Integration + 1 項綠界真實付款 E2E |
+| 測試 | ✅ 完成 | 125 項 Unit/API + 14 項 Integration + 1 項綠界真實付款 E2E |
 | API 文件 | ✅ 完成 | Swagger/OpenAPI 生成與 Postman Collection 自動轉換 |
 
 ---
@@ -305,9 +305,28 @@
 
 ### GET /api/orders — 訂單列表
 
-**行為描述**：回傳當前使用者的所有訂單，依建立時間降序排列。無分頁。
+**行為描述**：回傳當前使用者的訂單，可依狀態篩選並分頁，依建立時間由新到舊排列（同一秒建立的訂單，後建立的在前）。
+
+**Query 參數**：
+
+| 參數 | 型別 | 預設值 | 範圍 |
+|------|------|--------|------|
+| status | string | 無（全部） | `pending`、`paid`、`failed` |
+| page | integer | 1 | 正整數 |
+| limit | integer | 10 | 正整數，超過 50 以 50 計 |
+
+**業務邏輯**：
+- 參數驗證集中於 `src/utils/orderQuery.js`；與後台訂單列表不同，無效值回 400，不自動修正
+- 回傳 pagination 物件：`{ total, page, limit, totalPages }`；頁碼超過總頁數時回空陣列
+- 我的訂單頁沒有分頁 UI，會依序載入所有頁，顯示全部訂單
 
 **回應欄位**：id, order_no, subtotal, shipping_fee, shipping_method, is_remote_area, is_express, total_amount, status, created_at
+
+**錯誤情境**：
+
+| 狀態碼 | 錯誤碼 | 情境 |
+|--------|--------|------|
+| 400 | VALIDATION_ERROR | status 不在允許值內，或 page、limit 不是正整數（含空字串與重複參數） |
 
 ### GET /api/orders/:id — 訂單詳情
 

@@ -13,10 +13,23 @@ createApp({
       failed: { label: '付款失敗', cls: 'bg-red-100 text-red-600' },
     };
 
+    // The API returns at most 50 orders per page; load every page so older orders stay visible
+    async function fetchAllOrders() {
+      const all = [];
+      let page = 1;
+      let totalPages = 1;
+      do {
+        const res = await apiFetch('/api/orders?limit=50&page=' + page);
+        all.push(...res.data.orders);
+        totalPages = res.data.pagination.totalPages;
+        page += 1;
+      } while (page <= totalPages);
+      return all;
+    }
+
     onMounted(async function () {
       try {
-        const res = await apiFetch('/api/orders');
-        orders.value = res.data.orders;
+        orders.value = await fetchAllOrders();
       } catch (e) {
         orders.value = [];
       } finally {
