@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- 五個主要錯誤的回歸測試：`tests/integration/five-errors.integration.test.js`
 - 結帳優惠碼：`POST /api/orders` 可傳入 `couponCode`，訂單記錄 `coupon_code` 與 `discount`，免運門檻改以折扣後小計判斷；規則集中於 `src/utils/coupon.js`
 - 會員與後台訂單詳情顯示優惠折抵金額
 - 我的訂單篩選與分頁：`GET /api/orders` 支援 `status`、`page`、`limit`（預設 10，最大 50），回應新增 `pagination`；參數無效時回 400
