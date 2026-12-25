@@ -406,6 +406,31 @@ describe('Order checkout integration flow', () => {
     expect(parseHiddenInputs(paymentPage.text).TotalAmount).toBe('1770');
   });
 
+  it('uses the discounted subtotal for the free shipping threshold', async () => {
+    const { token } = await registerMember('coupon-shipping@example.com');
+
+    // 1550 - 100 = 1450 pays the base fee; 1600 - 100 = 1500 ships free
+    for (const [price, shippingFee, totalAmount] of [[1550, 120, 1570], [1600, 0, 1500]]) {
+      const product = createProduct({ price });
+      await addProductToCart(token, product.id, 1);
+      const response = await request(app)
+        .post('/api/orders')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          ...ORDER_PAYLOAD,
+          shippingMethod: 'home_delivery',
+          isRemoteArea: false,
+          isExpress: false,
+          couponCode: 'FLOWER100'
+        });
+
+      expectEnvelope(response, 201);
+      expect(response.body.data).toMatchObject({
+        subtotal: price, discount: 100, shipping_fee: shippingFee, total_amount: totalAmount
+      });
+    }
+  });
+
   it('stores no coupon when the code is omitted or blank', async () => {
     const { token } = await registerMember('no-coupon@example.com');
 
