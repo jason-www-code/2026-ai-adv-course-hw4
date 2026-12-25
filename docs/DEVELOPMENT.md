@@ -285,7 +285,7 @@ CREATE TABLE IF NOT EXISTS your_table (
 
 | 標籤 | 意義 | 接下來由誰處理 |
 |------|------|----------------|
-| `ready` | 可交給 AI | 人工輸入 `/work-issue <編號>` |
+| `ready` | 可交給 AI | 人工輸入 `/work-issue <編號>`，或由 `/loop` 依 `.claude/loop.md` 領取 |
 | `in-progress` | 處理中；AI 請求推送分支時也維持此標籤 | AI（推送由人工執行） |
 | `in-review` | PR 待人工合併 | 人工 |
 | `needs-human` | 需人工介入 | 人工 |

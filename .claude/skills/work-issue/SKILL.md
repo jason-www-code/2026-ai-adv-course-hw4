@@ -1,8 +1,7 @@
 ---
 name: work-issue
-description: 使用者輸入 /work-issue <編號>，要處理一個帶有 ready 標籤的 GitHub Issue 時使用。
+description: 使用者輸入 /work-issue <編號>，或使用者啟動的 /loop 依 .claude/loop.md 領取帶有 ready 標籤的 GitHub Issue 時使用。其他情況不要自行呼叫。
 argument-hint: <Issue 編號>
-disable-model-invocation: true
 ---
 
 # 處理 Issue #$ARGUMENTS
