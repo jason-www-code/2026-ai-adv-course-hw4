@@ -1,4 +1,4 @@
-const { createApp, ref, onMounted } = Vue;
+const { createApp, ref, computed, onMounted } = Vue;
 
 createApp({
   setup() {
@@ -24,6 +24,14 @@ createApp({
       cancel: { text: '付款已取消。', cls: 'bg-apricot/10 text-apricot border border-apricot/20' },
       pending: { text: '付款處理中，請點擊「查詢付款狀態」確認結果。', cls: 'bg-apricot/10 text-apricot border border-apricot/20' },
     };
+
+    // The URL only says that the user came back from payment; the order status decides the message
+    const paymentAlert = computed(function () {
+      if (!order.value || !paymentMessages[paymentResult.value]) return null;
+      if (order.value.status === 'paid') return paymentMessages.success;
+      if (order.value.status === 'failed') return paymentMessages.failed;
+      return paymentResult.value === 'cancel' ? paymentMessages.cancel : paymentMessages.pending;
+    });
 
     async function checkPayment() {
       if (!order.value || paying.value) return;
@@ -60,6 +68,6 @@ createApp({
       }
     });
 
-    return { order, loading, paying, paymentResult, statusMap, paymentMessages, checkPayment, formatDate };
+    return { order, loading, paying, statusMap, paymentAlert, checkPayment, formatDate };
   }
 }).mount('#app');

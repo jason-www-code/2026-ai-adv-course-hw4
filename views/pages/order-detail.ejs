@@ -8,11 +8,11 @@
   <template v-else-if="order">
     <!-- Payment Result Alert -->
     <div
-      v-if="paymentResult && paymentMessages[paymentResult]"
+      v-if="paymentAlert"
       class="rounded-xl p-4 mb-6 text-sm"
-      :class="paymentMessages[paymentResult].cls"
+      :class="paymentAlert.cls"
     >
-      {{ paymentMessages[paymentResult].text }}
+      {{ paymentAlert.text }}
     </div>
 
     <!-- Order Info -->

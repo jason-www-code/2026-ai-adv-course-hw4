@@ -13,7 +13,7 @@
 ## 執行指令
 
 ```bash
-# 單元與 API 測試（7 個檔案、55 項測試）
+# 單元與 API 測試（9 個檔案、72 項測試）
 npm run test:unit
 
 # 結帳、訂單、DB、庫存、回滾與綠界整合測試（10 項測試）
@@ -120,7 +120,7 @@ Integration Test 中有兩層防護：
 用於 `npm run test:unit`：
 
 - 載入記憶體 SQLite 測試環境。
-- 排除 `tests/integration/**` 與 `tests/e2e/**`，避免 Vitest 載入 Playwright test API。
+- 排除 `tests/integration/**`、`tests/e2e/**`（避免 Vitest 載入 Playwright test API）與 `tests/acceptance/**`。
 - 循序執行原有單元/API 測試。
 
 ### `vitest.integration.config.js`
@@ -138,10 +138,12 @@ Integration Test 中有兩層防護：
 | `tests/shipping.test.js` | Shipping 純函式、門檻與附加費 |
 | `tests/auth.test.js` | 註冊、登入、重複 Email、個人資料、非字串欄位、JSON 格式錯誤 |
 | `tests/products.test.js` | 商品列表、分頁、詳情與 404 |
-| `tests/cart.test.js` | 訪客/會員購物車 CRUD、數量驗證、登入/註冊時合併訪客購物車（含庫存上限） |
-| `tests/orders.test.js` | 建單、配送費、查詢與認證、模擬付款僅限測試環境 |
-| `tests/adminProducts.test.js` | 後台商品 CRUD 與權限、刪除仍在購物車中的商品、名稱驗證 |
-| `tests/adminOrders.test.js` | 後台訂單列表、詳情與篩選 |
+| `tests/cart.test.js` | 訪客/會員購物車 CRUD、數量與庫存驗證、品項所有權、無效 Token、登入/註冊時合併訪客購物車（含庫存上限） |
+| `tests/orders.test.js` | 建單、配送費、查詢與認證、他人訂單回 404、模擬付款僅限測試環境 |
+| `tests/adminProducts.test.js` | 後台商品 CRUD 與權限、刪除仍在購物車或 pending 訂單中的商品、名稱驗證 |
+| `tests/adminOrders.test.js` | 後台訂單列表、詳情與篩選、角色以資料庫為準 |
+| `tests/pages.test.js` | 訂單頁付款參數白名單、渲染錯誤不洩漏模板細節 |
+| `tests/productionConfig.test.js` | 正式環境拒絕範本密鑰與預設管理員密碼 |
 
 `tests/setup.js` 提供 `app`、`request`、`getAdminToken()` 與 `registerUser()` 等共用輔助。其中 `app` 來自 `tests/setup/testServer.js`，是已在 `127.0.0.1` 啟動的測試伺服器；新增 API 測試時請沿用，不要直接 `require('../app')`，否則在 macOS 上可能連到同埠的其他程式而隨機失敗。
 
@@ -161,7 +163,7 @@ Integration Test 中有兩層防護：
 | transaction 回滾 | 臨時 SQLite trigger 使第二筆品項寫入失敗，驗證訂單/品項/庫存/購物車全數回滾 |
 | ECPay AIO 表單 | staging action、MerchantTradeNo、TotalAmount、ItemName、URL 與 CheckMacValue |
 | QueryTradeInfo | mock 已付（附有效 CheckMacValue）、未付、HTTP 錯誤；驗證 API 與 DB 狀態 |
-| QueryTradeInfo 驗證 | 簽章遭竄改、金額不符的「已付」回應皆回 500，訂單維持 pending |
+| QueryTradeInfo 驗證 | 簽章遭竄改、缺少簽章、交易編號不符、金額不符的「已付」回應皆回 500，訂單維持 pending |
 
 ### 成功建單資料
 

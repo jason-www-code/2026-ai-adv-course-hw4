@@ -156,13 +156,13 @@ CREATE TABLE IF NOT EXISTS your_table (
 
 | 變數 | 用途 | 必要性 | 預設值 |
 |------|------|--------|--------|
-| `JWT_SECRET` | JWT 簽章密鑰 | **必要**（缺少會崩潰） | 無 |
+| `JWT_SECRET` | JWT 簽章密鑰 | **必要**（缺少會崩潰；`NODE_ENV=production` 時不可為範本值） | 無 |
 | `DATABASE_PATH` | SQLite 路徑；測試可設 `:memory:` | 選填 | `<project>/database.sqlite` |
 | `PORT` | 伺服器監聽埠號 | 選填 | `3001` |
 | `BASE_URL` | 伺服器基礎 URL | 選填 | `http://localhost:3001` |
 | `FRONTEND_URL` | CORS 允許來源 | 選填 | `http://localhost:3001`（app.js fallback） |
 | `ADMIN_EMAIL` | 種子管理員信箱 | 選填 | `admin@hexschool.com` |
-| `ADMIN_PASSWORD` | 種子管理員密碼 | 選填 | `12345678` |
+| `ADMIN_PASSWORD` | 種子管理員密碼 | 選填（`NODE_ENV=production` 時必填，且不可為預設值） | `12345678` |
 | `NODE_ENV` | 執行環境 | 選填 | 無（`test` 時 bcrypt salt rounds 為 1、開放模擬付款端點；其他 → 10 rounds、模擬付款回 404） |
 | `ECPAY_MERCHANT_ID` | 綠界商店代號 | 選填 | `3002607` |
 | `ECPAY_HASH_KEY` | 綠界 CheckMacValue HashKey | 選填 | staging 官方測試值 |

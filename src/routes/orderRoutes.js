@@ -109,6 +109,8 @@ function testEnvOnly(req, res, next) {
  *                   type: string
  *       400:
  *         description: 購物車為空或庫存不足或收件資訊缺失
+ *       401:
+ *         description: 未登入或 Token 無效
  */
 router.post('/', (req, res) => {
   const {
@@ -250,6 +252,10 @@ router.post('/', (req, res) => {
  *                             type: integer
  *                           shipping_method:
  *                             type: string
+ *                           is_remote_area:
+ *                             type: boolean
+ *                           is_express:
+ *                             type: boolean
  *                           total_amount:
  *                             type: integer
  *                           status:
@@ -261,6 +267,8 @@ router.post('/', (req, res) => {
  *                   nullable: true
  *                 message:
  *                   type: string
+ *       401:
+ *         description: 未登入或 Token 無效
  */
 router.get('/', (req, res) => {
   const orders = listOrdersForUser(req.user.userId);
@@ -344,11 +352,13 @@ router.get('/', (req, res) => {
  *                   nullable: true
  *                 message:
  *                   type: string
+ *       401:
+ *         description: 未登入或 Token 無效
  *       404:
- *         description: 訂單不存在
+ *         description: 訂單不存在或非本人所有
  */
 router.get('/:id', (req, res) => {
-  const order = findOrderById(req.params.id);
+  const order = findOrderForUser(req.params.id, req.user.userId);
 
   if (!order) {
     return res.status(404).json({ data: null, error: 'NOT_FOUND', message: '訂單不存在' });
@@ -427,6 +437,8 @@ router.get('/:id', (req, res) => {
  *                   type: string
  *       400:
  *         description: action 無效或訂單狀態不是 pending
+ *       401:
+ *         description: 未登入或 Token 無效
  *       404:
  *         description: 訂單不存在，或非測試環境
  */
@@ -486,10 +498,54 @@ router.patch('/:id/pay', testEnvOnly, (req, res) => {
  *     responses:
  *       200:
  *         description: 查詢成功（已付款、尚未付款，或訂單已非 pending 時回傳目前狀態）
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                     order_no:
+ *                       type: string
+ *                     subtotal:
+ *                       type: integer
+ *                     shipping_fee:
+ *                       type: integer
+ *                     total_amount:
+ *                       type: integer
+ *                     status:
+ *                       type: string
+ *                       enum: [pending, paid, failed]
+ *                     created_at:
+ *                       type: string
+ *                     ecpay_trade_status:
+ *                       type: string
+ *                       description: 綠界 TradeStatus，僅尚未完成付款時回傳
+ *                     items:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           product_name:
+ *                             type: string
+ *                           product_price:
+ *                             type: integer
+ *                           quantity:
+ *                             type: integer
+ *                 error:
+ *                   type: string
+ *                   nullable: true
+ *                 message:
+ *                   type: string
  *       400:
  *         description: 此訂單無綠界交易編號（NO_TRADE_NO）
+ *       401:
+ *         description: 未登入或 Token 無效
  *       404:
- *         description: 訂單不存在
+ *         description: 訂單不存在或非本人所有
  *       500:
  *         description: 綠界查詢失敗，或回應的 CheckMacValue、交易編號、金額驗證不符（ECPAY_QUERY_ERROR）
  */

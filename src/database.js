@@ -2,6 +2,7 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const bcrypt = require('bcrypt');
 const { v4: uuidv4 } = require('uuid');
+const { DEFAULT_ADMIN_PASSWORD } = require('./utils/productionConfig');
 
 const configuredDatabasePath = process.env.DATABASE_PATH;
 const dbPath = configuredDatabasePath === ':memory:'
@@ -114,7 +115,7 @@ function initializeDatabase() {
 
 function seedAdminUser() {
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@hexschool.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || '12345678';
+  const adminPassword = process.env.ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD;
 
   const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
   if (!existing) {

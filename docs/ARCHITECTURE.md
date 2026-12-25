@@ -35,6 +35,7 @@
 │   ├── utils/
 │   │   ├── ecpay.js                # 綠界 ECPay 工具：CheckMacValue 簽章、URL 編碼、AIO 表單產生、QueryTradeInfo 查詢
 │   │   ├── shipping.js             # 配送費用純邏輯：基本運費、免運門檻、偏遠/急件附加費
+│   │   ├── productionConfig.js     # 正式環境啟動檢查：拒絕範本 JWT_SECRET 與預設管理員密碼
 │   │   └── validators.js           # 共用輸入驗證：非空字串、選填字串、正整數
 │   ├── services/
 │   │   ├── orderService.js         # 訂單查詢、序列化、訂單編號與建單 transaction（依賴資料庫）
@@ -115,7 +116,9 @@
     ├── cart.test.js                # 購物車 API 測試
     ├── orders.test.js              # 訂單 API 測試
     ├── adminProducts.test.js       # 後台商品 API 測試
-    └── adminOrders.test.js         # 後台訂單 API 測試
+    ├── adminOrders.test.js         # 後台訂單 API 測試
+    ├── pages.test.js               # 頁面路由測試：付款參數、渲染錯誤
+    └── productionConfig.test.js    # 正式環境啟動檢查測試
 ```
 
 ## 啟動流程
@@ -287,8 +290,8 @@ server.js
 - **驗證流程**：
   1. 檢查 `Authorization` header 是否存在且以 `Bearer ` 開頭
   2. 提取 token，呼叫 `jwt.verify()` 驗證簽章與過期時間
-  3. 查詢資料庫確認 `userId` 對應的使用者仍然存在
-  4. 設定 `req.user = { userId, email, role }`
+  3. 查詢資料庫確認 `userId` 對應的使用者仍然存在，並取得目前的 `role`
+  4. 設定 `req.user = { userId, email, role }`（`role` 以資料庫為準，不採信 Token）
 - **失敗回應**：401，訊息依情境為「請先登入」/「Token 無效或已過期」/「使用者不存在，請重新登入」
 
 ### 管理員授權（adminMiddleware）

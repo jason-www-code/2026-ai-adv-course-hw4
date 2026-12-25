@@ -97,6 +97,41 @@ describe('Admin Products API', () => {
     expect(cartRes.body.data.items.length).toBe(0);
   });
 
+  it('should not delete a product that is in a pending order', async () => {
+    const createRes = await request(app)
+      .post('/api/admin/products')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: '訂單中的花卉商品', price: 300, stock: 5 });
+    const productId = createRes.body.data.id;
+
+    const { token } = await registerUser();
+    await request(app)
+      .post('/api/cart')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ productId, quantity: 1 });
+    const orderRes = await request(app)
+      .post('/api/orders')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        recipientName: '測試收件人',
+        recipientEmail: 'recipient@example.com',
+        recipientAddress: '台北市測試路 123 號',
+        shippingMethod: 'home_delivery',
+        isRemoteArea: false,
+        isExpress: false,
+      });
+    expect(orderRes.status).toBe(201);
+
+    const res = await request(app)
+      .delete(`/api/admin/products/${productId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(409);
+    expect(res.body).toHaveProperty('error', 'CONFLICT');
+
+    const getRes = await request(app).get(`/api/products/${productId}`);
+    expect(getRes.status).toBe(200);
+  });
+
   it('should reject a missing or non-string product name', async () => {
     for (const name of [null, 123, '   ']) {
       const res = await request(app)

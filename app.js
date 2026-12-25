@@ -5,6 +5,9 @@ const express = require('express');
 const cors = require('cors');
 const sessionMiddleware = require('./src/middleware/sessionMiddleware');
 const errorHandler = require('./src/middleware/errorHandler');
+const { assertSafeProductionConfig } = require('./src/utils/productionConfig');
+
+assertSafeProductionConfig();
 
 // Initialize database (creates tables + seed data)
 require('./src/database');
@@ -47,7 +50,10 @@ app.use(function (req, res) {
     });
   }
   res.status(404).render('pages/404', {}, function (err, body) {
-    if (err) return res.status(500).send(err.message);
+    if (err) {
+      console.error('Render error:', err.message);
+      return res.status(500).send('伺服器內部錯誤');
+    }
     res.render('layouts/front', { body, title: '找不到頁面', pageScript: '' });
   });
 });

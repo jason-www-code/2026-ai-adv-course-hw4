@@ -10,7 +10,19 @@
 - `postman_collection.json` 不進版控（列入 `.gitignore`），需要時以 `npm run postman` 產生；路由變更後只需以 `npm run openapi` 同步 `openapi.json`。`docs/TESTING.md` 補上產生與匯入步驟
 - `scripts/generate-postman.js` 產生結果固定，同一份 OpenAPI 重跑不再出現亂數差異
 
+### Security
+- `GET /api/orders/:id` 只能查詢自己的訂單，他人訂單回 404
+- 綠界「已付款」回應缺少 CheckMacValue 時視為驗證失敗，訂單維持 pending
+- 管理員權限改以資料庫的 `role` 為準，不採信 Token 內容
+- `NODE_ENV=production` 時，`JWT_SECRET` 或 `ADMIN_PASSWORD` 未設定或沿用範本值會拒絕啟動
+- 頁面渲染失敗只回固定訊息，不再洩漏模板路徑與原始碼；訂單頁的 `payment` 參數改用白名單
+
 ### Fixed
+- 商品小計剛好 1,500 元時免基本運費，並恢復被跳過的邊界測試
+- `PATCH /api/cart/:itemId` 只接受正整數，小數、0、負數、布林值與陣列回 400
+- 登入合併購物車時，會員原有數量超過庫存會降到庫存上限
+- 訂單頁的付款提示以訂單實際狀態為準
+- 補齊訂單、購物車與後台訂單 API 文件的 401／403、缺漏欄位與 check-payment 回應格式
 - 修正 macOS 上 Vitest 測試隨機失敗（401、200 或逾時）：supertest 自開的臨時伺服器綁在 `::`、卻連到 `127.0.0.1`，可能連到同埠的其他程式。新增 `tests/setup/testServer.js` 先在 `127.0.0.1` 開好伺服器，Unit、Integration 與驗收測試皆改用它
 
 ## [1.2.0] - 2026-10-06

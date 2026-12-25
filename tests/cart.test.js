@@ -110,6 +110,99 @@ describe('Cart API', () => {
     }
   });
 
+  it('should reject updating to anything but a positive integer', async () => {
+    const guestSessionId = 'patch-invalid-' + Date.now();
+    const addRes = await request(app)
+      .post('/api/cart')
+      .set('X-Session-Id', guestSessionId)
+      .send({ productId, quantity: 2 });
+
+    for (const quantity of [0, -1, 0.01, 1.9, null, '', true, [2], '3abc', undefined]) {
+      const res = await request(app)
+        .patch(`/api/cart/${addRes.body.data.id}`)
+        .set('X-Session-Id', guestSessionId)
+        .send({ quantity });
+
+      expect(res.status, `quantity: ${JSON.stringify(quantity)}`).toBe(400);
+      expect(res.body).toHaveProperty('data', null);
+      expect(res.body).toHaveProperty('error', 'VALIDATION_ERROR');
+    }
+
+    const cartRes = await request(app)
+      .get('/api/cart')
+      .set('X-Session-Id', guestSessionId);
+    expect(cartRes.body.data.items[0]).toHaveProperty('quantity', 2);
+  });
+
+  it('should reject quantities above the stock when adding or updating', async () => {
+    const adminToken = await getAdminToken();
+    const productRes = await request(app)
+      .post('/api/admin/products')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: '庫存上限花束', price: 500, stock: 3 });
+    const limitedProductId = productRes.body.data.id;
+    const guestSessionId = 'stock-limit-' + Date.now();
+    const add = quantity => request(app)
+      .post('/api/cart')
+      .set('X-Session-Id', guestSessionId)
+      .send({ productId: limitedProductId, quantity });
+
+    const tooMany = await add(4);
+    expect(tooMany.status).toBe(400);
+    expect(tooMany.body).toHaveProperty('error', 'STOCK_INSUFFICIENT');
+
+    const added = await add(2);
+    expect(added.status).toBe(200);
+
+    // 2 already in the cart + 2 more exceeds the stock of 3
+    const accumulated = await add(2);
+    expect(accumulated.status).toBe(400);
+    expect(accumulated.body).toHaveProperty('error', 'STOCK_INSUFFICIENT');
+
+    const updated = await request(app)
+      .patch(`/api/cart/${added.body.data.id}`)
+      .set('X-Session-Id', guestSessionId)
+      .send({ quantity: 4 });
+    expect(updated.status).toBe(400);
+    expect(updated.body).toHaveProperty('error', 'STOCK_INSUFFICIENT');
+  });
+
+  it('should not fall back to the session when the token is invalid', async () => {
+    const res = await request(app)
+      .get('/api/cart')
+      .set('Authorization', 'Bearer invalid-token')
+      .set('X-Session-Id', sessionId);
+
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty('error', 'UNAUTHORIZED');
+  });
+
+  it("should not update or remove another member's cart item", async () => {
+    const owner = await registerUser();
+    const other = await registerUser();
+    const addRes = await request(app)
+      .post('/api/cart')
+      .set('Authorization', `Bearer ${owner.token}`)
+      .send({ productId, quantity: 2 });
+    const itemPath = `/api/cart/${addRes.body.data.id}`;
+
+    const patchRes = await request(app)
+      .patch(itemPath)
+      .set('Authorization', `Bearer ${other.token}`)
+      .send({ quantity: 1 });
+    expect(patchRes.status).toBe(404);
+
+    const deleteRes = await request(app)
+      .delete(itemPath)
+      .set('Authorization', `Bearer ${other.token}`);
+    expect(deleteRes.status).toBe(404);
+
+    const ownerCart = await request(app)
+      .get('/api/cart')
+      .set('Authorization', `Bearer ${owner.token}`);
+    expect(ownerCart.body.data.items[0]).toHaveProperty('quantity', 2);
+  });
+
   it('should merge the guest cart into the member cart on login', async () => {
     const guestSessionId = 'merge-login-' + Date.now();
     const email = `merge-${Date.now()}@example.com`;
@@ -176,5 +269,50 @@ describe('Cart API', () => {
     expect(memberCart.body.data.items.length).toBe(1);
     expect(memberCart.body.data.items[0]).toHaveProperty('product_id', limitedProductId);
     expect(memberCart.body.data.items[0]).toHaveProperty('quantity', 2);
+  });
+
+  it('should lower the member quantity to the stock when merging on login', async () => {
+    const adminToken = await getAdminToken();
+    const productRes = await request(app)
+      .post('/api/admin/products')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: '合併降量花束', price: 500, stock: 10 });
+    const limitedProductId = productRes.body.data.id;
+    const setStock = stock => request(app)
+      .put(`/api/admin/products/${limitedProductId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ stock });
+
+    const email = `merge-lower-${Date.now()}@example.com`;
+    const guestSessionId = 'merge-lower-' + Date.now();
+    const { token } = await registerUser({ email });
+    const addGuestItem = () => request(app)
+      .post('/api/cart')
+      .set('X-Session-Id', guestSessionId)
+      .send({ productId: limitedProductId, quantity: 1 });
+    const loginAndGetQuantity = async () => {
+      await request(app)
+        .post('/api/auth/login')
+        .set('X-Session-Id', guestSessionId)
+        .send({ email, password: 'password123' });
+      const cartRes = await request(app)
+        .get('/api/cart')
+        .set('Authorization', `Bearer ${token}`);
+      return cartRes.body.data.items[0].quantity;
+    };
+
+    await request(app)
+      .post('/api/cart')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ productId: limitedProductId, quantity: 5 });
+
+    await addGuestItem();
+    await setStock(3);
+    expect(await loginAndGetQuantity()).toBe(3);
+
+    // Sold out: the guest item is dropped, the member item stays untouched
+    await addGuestItem();
+    await setStock(0);
+    expect(await loginAndGetQuantity()).toBe(3);
   });
 });

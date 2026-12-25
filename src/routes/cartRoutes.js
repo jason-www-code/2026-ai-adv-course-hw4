@@ -102,6 +102,8 @@ function getOwnerCondition(req) {
  *                   nullable: true
  *                 message:
  *                   type: string
+ *       401:
+ *         description: Token 無效，或未提供 Token 與 X-Session-Id
  */
 router.get('/', dualAuth, (req, res) => {
   const owner = getOwnerCondition(req);
@@ -182,6 +184,8 @@ router.get('/', dualAuth, (req, res) => {
  *                   type: string
  *       400:
  *         description: 參數缺失或庫存不足
+ *       401:
+ *         description: Token 無效，或未提供 Token 與 X-Session-Id
  *       404:
  *         description: 商品不存在
  */
@@ -285,7 +289,9 @@ router.post('/', dualAuth, (req, res) => {
  *                 message:
  *                   type: string
  *       400:
- *         description: 庫存不足
+ *         description: quantity 不是正整數（VALIDATION_ERROR）或庫存不足（STOCK_INSUFFICIENT）
+ *       401:
+ *         description: Token 無效，或未提供 Token 與 X-Session-Id
  *       404:
  *         description: 購物車項目不存在
  */
@@ -293,9 +299,9 @@ router.patch('/:itemId', dualAuth, (req, res) => {
   const { itemId } = req.params;
   const { quantity } = req.body;
 
-  const qty = Number(quantity);
-  if (Number.isNaN(qty)) {
-    return res.status(400).json({ data: null, error: 'VALIDATION_ERROR', message: 'quantity 必須為數字' });
+  const qty = parsePositiveInteger(quantity);
+  if (qty === null) {
+    return res.status(400).json({ data: null, error: 'VALIDATION_ERROR', message: 'quantity 必須為正整數' });
   }
 
   const owner = getOwnerCondition(req);
@@ -351,6 +357,8 @@ router.patch('/:itemId', dualAuth, (req, res) => {
  *                   nullable: true
  *                 message:
  *                   type: string
+ *       401:
+ *         description: Token 無效，或未提供 Token 與 X-Session-Id
  *       404:
  *         description: 購物車項目不存在
  */

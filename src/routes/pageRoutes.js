@@ -3,10 +3,18 @@ const { buildAioFormHtml } = require('../utils/ecpay');
 const { findOrderById, getOrderItemSummaries } = require('../services/orderService');
 const router = express.Router();
 
+const PAYMENT_RESULTS = ['success', 'failed', 'cancel', 'pending'];
+
+// EJS errors contain template paths and source, so only log them
+function sendRenderError(res, err) {
+  console.error('Render error:', err.message);
+  res.status(500).send('伺服器內部錯誤');
+}
+
 // Helper to render with front layout
 function renderFront(res, page, locals = {}) {
   res.render('pages/' + page, { layout: 'front', ...locals }, function (err, body) {
-    if (err) return res.status(500).send(err.message);
+    if (err) return sendRenderError(res, err);
     res.render('layouts/front', { body, ...locals });
   });
 }
@@ -14,7 +22,7 @@ function renderFront(res, page, locals = {}) {
 // Helper to render with admin layout
 function renderAdmin(res, page, locals = {}) {
   res.render('pages/admin/' + page, locals, function (err, body) {
-    if (err) return res.status(500).send(err.message);
+    if (err) return sendRenderError(res, err);
     res.render('layouts/admin', { body, ...locals });
   });
 }
@@ -53,7 +61,7 @@ router.get('/orders/:id', function (req, res) {
     title: '訂單詳情',
     pageScript: 'order-detail',
     orderId: req.params.id,
-    paymentResult: req.query.payment || ''
+    paymentResult: PAYMENT_RESULTS.includes(req.query.payment) ? req.query.payment : ''
   });
 });
 

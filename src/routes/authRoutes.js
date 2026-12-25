@@ -11,6 +11,7 @@ const SALT_ROUNDS = process.env.NODE_ENV === 'test' ? 1 : 10;
 
 // Move the guest cart (X-Session-Id) into the member cart after login/register.
 // Quantities of the same product are summed and capped at the current stock.
+// Sold-out guest items are dropped; an existing member item is left untouched.
 function mergeGuestCart(sessionId, userId) {
   if (!sessionId) return;
 
@@ -31,7 +32,7 @@ function mergeGuestCart(sessionId, userId) {
       const memberItem = findMemberItem.get(userId, item.product_id);
       const quantity = Math.min((memberItem ? memberItem.quantity : 0) + item.quantity, item.stock);
       if (memberItem) {
-        if (quantity > memberItem.quantity) updateQuantity.run(quantity, memberItem.id);
+        if (quantity > 0) updateQuantity.run(quantity, memberItem.id);
       } else if (quantity > 0) {
         insertItem.run(uuidv4(), userId, item.product_id, quantity);
       }

@@ -14,7 +14,7 @@
 | 後台訂單管理 | ✅ 完成 | 訂單查詢與狀態篩選 |
 | 前台頁面 | ✅ 完成 | EJS + Tailwind CSS |
 | 後台頁面 | ✅ 完成 | EJS + Tailwind CSS |
-| 測試 | ✅ 完成 | 55 項 Unit/API + 10 項 Integration + 1 項綠界真實付款 E2E |
+| 測試 | ✅ 完成 | 72 項 Unit/API + 10 項 Integration + 1 項綠界真實付款 E2E |
 | API 文件 | ✅ 完成 | Swagger/OpenAPI 生成與 Postman Collection 自動轉換 |
 
 ---
@@ -63,7 +63,7 @@
 - 使用 `bcrypt.compareSync()` 比對密碼
 - 無論是 email 不存在或密碼錯誤，一律回 401 + 相同訊息
 - Token 有效期 7 天，payload 包含 `{ userId, email, role }`
-- 若請求帶 `X-Session-Id`，登入成功後將訪客購物車併入會員購物車：同商品數量相加、以目前庫存為上限，庫存為 0 的品項捨棄；合併後清空該訪客購物車
+- 若請求帶 `X-Session-Id`，登入成功後將訪客購物車併入會員購物車：同商品數量相加、以目前庫存為上限，訪客品項庫存為 0 時捨棄（會員原有的同商品品項保持不變）；合併後清空該訪客購物車
 
 **錯誤情境**：
 

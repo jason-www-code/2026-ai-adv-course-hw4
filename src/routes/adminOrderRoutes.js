@@ -86,6 +86,10 @@ router.use(authMiddleware, adminMiddleware);
  *                   nullable: true
  *                 message:
  *                   type: string
+ *       401:
+ *         description: 未登入或 Token 無效
+ *       403:
+ *         description: 非管理員
  */
 router.get('/', (req, res) => {
   const page = Math.max(1, parseInt(req.query.page) || 1);
@@ -204,6 +208,10 @@ router.get('/', (req, res) => {
  *                   nullable: true
  *                 message:
  *                   type: string
+ *       401:
+ *         description: 未登入或 Token 無效
+ *       403:
+ *         description: 非管理員
  *       404:
  *         description: 訂單不存在
  */
