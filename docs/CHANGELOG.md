@@ -10,6 +10,7 @@
 - 我的訂單篩選與分頁：`GET /api/orders` 支援 `status`、`page`、`limit`（預設 10，最大 50），回應新增 `pagination`；參數無效時回 400
 - AI 協作設定：`security-reviewer`、`code-reviewer`、`test-runner` 三個 SubAgent，以及 `/work-issue <編號>` Skill；流程、標籤與人工負責的部分見 `docs/DEVELOPMENT.md`
 - `.claude/settings.json` 禁止編輯 `tests/acceptance/`，並禁止 AI 執行 `git push` 與 `git fetch`
+- `.claude/settings.json` 預先允許 Issue 流程用到的 `gh`、`git pull`、`npm run` 與 `CronCreate`，減少權限提示
 
 ### Changed
 - `GET /api/orders` 不帶參數時只回傳第 1 頁 10 筆（原為全部訂單）；我的訂單頁改為載入所有頁，仍顯示全部訂單

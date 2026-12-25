@@ -310,6 +310,7 @@ CREATE TABLE IF NOT EXISTS your_table (
 
 - **禁止編輯 `tests/acceptance/`**：只能擋下編輯工具，終端機指令仍可能改到，因此 `code-reviewer` 每次都會與初始版本比對。
 - **禁止 `git push` 與 `git fetch`**：由人工執行；AI 以 `git pull --ff-only` 更新 `main`。
+- **預先允許**：Issue 流程用到的 `gh` 指令、`git pull --ff-only origin main`、`npm run *`，以及 `/loop` 建立排程用的 `CronCreate`。`npm run *` 也包含 `test:e2e`，它會寫入開發資料庫並連到綠界，AI 不應自行執行。
 - **sandbox 例外**：`gh` 與 `git pull` 在 sandbox 外執行，且須單獨執行，與 `cd`、管線或輸出導向混用時不適用。
 
 若 Node 安裝在 `~/.nvm`，且使用者設定禁止讀取工作目錄以外的檔案，專案設定中的 `~/.nvm` 不會生效，需在 `~/.claude/settings.json` 的 `sandbox.filesystem.allowRead` 加入 `~/.nvm`，測試才能在 sandbox 內執行。

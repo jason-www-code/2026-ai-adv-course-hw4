@@ -1,5 +1,21 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(gh issue list *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue edit *)",
+      "Bash(gh issue comment *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh pr create *)",
+      "Bash(gh run view *)",
+      "Bash(gh api user --jq .login)",
+      "Bash(gh api 'repos/{owner}/{repo}/branches' --jq '.[] | .name + \" \" + .commit.sha')",
+      "Bash(git pull --ff-only origin main)",
+      "Bash(npm run *)",
+      "CronCreate"
+    ],
     "deny": [
       "Edit(./tests/acceptance/**)",
       "Bash(git push *)",
