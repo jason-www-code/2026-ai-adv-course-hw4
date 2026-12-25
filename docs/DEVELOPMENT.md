@@ -276,3 +276,40 @@ CREATE TABLE IF NOT EXISTS your_table (
 - [ ] 撰寫測試
 - [ ] 更新文件
 ```
+
+## AI 協作流程
+
+### 處理 Issue
+
+在 Claude Code 輸入 `/work-issue <編號>`，步驟與邊界定義於 `.claude/skills/work-issue/SKILL.md`。只處理開啟中、帶有 `ready` 且由目前登入者開立的 Issue。
+
+| 標籤 | 意義 | 接下來由誰處理 |
+|------|------|----------------|
+| `ready` | 可交給 AI | 人工輸入 `/work-issue <編號>` |
+| `in-progress` | 處理中；AI 請求推送分支時也維持此標籤 | AI（推送由人工執行） |
+| `in-review` | PR 待人工合併 | 人工 |
+| `needs-human` | 需人工介入 | 人工 |
+
+人工負責的部分：
+
+1. 開 Issue 並加上 `ready`。
+2. AI 完成 commit 後，執行它提供的 `git push` 指令並告知已推送；審查後若有修正，需再推一次。
+3. 檢查並合併 PR。合併後移除 Issue 的 `in-review`。
+
+### SubAgent
+
+| SubAgent | 職責 | 限制 |
+|----------|------|------|
+| `security-reviewer` | 權限、身分驗證、金流驗證、輸入驗證 | 只能讀檔 |
+| `code-reviewer` | 業務邏輯與邊界、是否符合規格、測試是否被刪除／跳過／放寬 | 只能讀檔；派出時須附上規格、diff 與驗收測試的變更檢查結果 |
+| `test-runner` | 執行測試，只回報失敗項目、位置與可能原因 | 沒有編輯工具；預設不跑驗收測試與 E2E |
+
+### 權限設定
+
+`.claude/settings.json` 的規則：
+
+- **禁止編輯 `tests/acceptance/`**：只能擋下編輯工具，終端機指令仍可能改到，因此 `code-reviewer` 每次都會與初始版本比對。
+- **禁止 `git push` 與 `git fetch`**：由人工執行；AI 以 `git pull --ff-only` 更新 `main`。
+- **sandbox 例外**：`gh` 與 `git pull` 在 sandbox 外執行，且須單獨執行，與 `cd`、管線或輸出導向混用時不適用。
+
+若 Node 安裝在 `~/.nvm`，且使用者設定禁止讀取工作目錄以外的檔案，專案設定中的 `~/.nvm` 不會生效，需在 `~/.claude/settings.json` 的 `sandbox.filesystem.allowRead` 加入 `~/.nvm`，測試才能在 sandbox 內執行。

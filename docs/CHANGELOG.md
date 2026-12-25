@@ -7,6 +7,8 @@
 ### Added
 - 結帳優惠碼：`POST /api/orders` 可傳入 `couponCode`，訂單記錄 `coupon_code` 與 `discount`，免運門檻改以折扣後小計判斷；規則集中於 `src/utils/coupon.js`
 - 會員與後台訂單詳情顯示優惠折抵金額
+- AI 協作設定：`security-reviewer`、`code-reviewer`、`test-runner` 三個 SubAgent，以及 `/work-issue <編號>` Skill；流程、標籤與人工負責的部分見 `docs/DEVELOPMENT.md`
+- `.claude/settings.json` 禁止編輯 `tests/acceptance/`，並禁止 AI 執行 `git push` 與 `git fetch`
 
 ### Changed
 - 抽出 `src/services/orderService.js`（訂單查詢、序列化與建單 transaction）與 `src/services/paymentService.js`（QueryTradeInfo 結果判斷與付款狀態更新）

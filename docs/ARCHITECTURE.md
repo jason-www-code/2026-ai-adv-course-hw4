@@ -20,6 +20,10 @@
 ├── .env                            # 環境變數（不進版控）
 ├── .env.example                    # 環境變數範本
 ├── CLAUDE.md / AGENTS.md           # AI 協作規則（兩份內容相同，修改時須同步）
+├── .claude/                        # Claude Code 設定
+│   ├── agents/                     # SubAgent：security-reviewer、code-reviewer、test-runner
+│   ├── skills/work-issue/          # /work-issue <編號>：從讀 Issue 做到 PR 可供人工合併
+│   └── settings.json               # 權限與 sandbox：禁止編輯驗收測試、禁止 git push／fetch
 ├── .github/
 │   └── workflows/test.yml          # GitHub Actions CI：Unit + Integration Test（不跑 E2E）
 ├── README.md                       # 第四場作業前置準備與素材說明

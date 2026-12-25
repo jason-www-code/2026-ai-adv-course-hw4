@@ -46,6 +46,8 @@ npm run start           # http://localhost:3001
 | 位置 | 用途 |
 |------|------|
 | `tests/acceptance/` | 3 個 Issue 的驗收測試（**不得修改**） |
+| `.claude/skills/work-issue/` | 以 `/work-issue <編號>` 處理 Issue，流程見 [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md#ai-協作流程) |
+| `.claude/agents/` | 審查與測試用的 SubAgent |
 
 3 個 Issue 的標題與內容請見第四場作業說明的附錄，直接複製貼到你自己儲存庫的 GitHub Issue。
 
@@ -55,7 +57,7 @@ npm run start           # http://localhost:3001
 |------|------|
 | `npm run test:unit` | Unit／API 測試 |
 | `npm run test:integration` | 結帳、DB、庫存、回滾與綠界整合測試 |
-| `npm run test:acceptance` | 3 個 Issue 的驗收測試（在 `main` 上預期失敗，完成 Issue 後才會通過） |
+| `npm run test:acceptance` | 3 個 Issue 的驗收測試（對應的 Issue 完成後才會通過；目前已完成優惠碼 `coupon`） |
 | `npm run test:acceptance -- coupon` | 只執行指定檔名的驗收測試（`coupon`、`cancel-order`、`order-filter`） |
 
 GitHub Actions（`.github/workflows/test.yml`）只執行 `test:unit` 與 `test:integration`，不執行驗收測試與 E2E。

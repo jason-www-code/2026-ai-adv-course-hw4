@@ -28,6 +28,8 @@ npm run postman            # 重生 OpenAPI 並產生 Postman Collection（不�
 - GitHub Actions CI（`.github/workflows/test.yml`）只跑 Unit 與 Integration Test，不跑 E2E
 - 套件管理使用 npm（`package-lock.json`）
 - 功能開發使用 docs/plans/ 記錄計畫；完成後移至 docs/plans/archive/
+- `tests/acceptance/` 不得修改，包括透過終端機指令
+- 處理 GitHub Issue 使用 `/work-issue <編號>`；AI 不推送分支、不合併 PR，兩者皆由人工執行（見 docs/DEVELOPMENT.md「AI 協作流程」）
 
 ## 詳細文件
 - ./docs/README.md — 項目介紹與快速開始

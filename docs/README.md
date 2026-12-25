@@ -100,7 +100,7 @@ Vitest 與 Integration Test 皆使用記憶體 SQLite，不會修改專案根目
 | 文件 | 說明 |
 |------|------|
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | 架構、目錄結構、資料流 |
-| [DEVELOPMENT.md](./DEVELOPMENT.md) | 開發規範、命名規則、計畫歸檔流程 |
+| [DEVELOPMENT.md](./DEVELOPMENT.md) | 開發規範、命名規則、計畫歸檔流程、AI 協作流程 |
 | [FEATURES.md](./FEATURES.md) | 功能列表與完成狀態（含行為描述） |
 | [TESTING.md](./TESTING.md) | 測試規範與指南 |
 | [CHANGELOG.md](./CHANGELOG.md) | 更新日誌 |

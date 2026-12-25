@@ -30,7 +30,7 @@ Integration Test 不呼叫真實綠界 API，無需外部網路。
 
 ## 驗收測試（Acceptance Test）
 
-`tests/acceptance/` 是第四場作業 3 個 Issue 的驗收測試，由助教提供，**不得修改**：
+`tests/acceptance/` 是第四場作業 3 個 Issue 的驗收測試，由助教提供，**不得修改**（`.claude/settings.json` 已禁止編輯，`code-reviewer` 也會檢查）：
 
 | 檔案 | 對應 Issue（規格見第四場作業說明附錄） |
 |------|------------|

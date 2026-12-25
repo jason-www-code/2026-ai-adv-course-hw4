@@ -1,7 +1,22 @@
 {
   "permissions": {
     "deny": [
-      "Edit(./tests/acceptance/**)"
+      "Edit(./tests/acceptance/**)",
+      "Bash(git push *)",
+      "Bash(git fetch *)"
     ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "excludedCommands": [
+      "gh *",
+      "git pull *"
+    ],
+    "filesystem": {
+      "allowRead": [
+        "~/.nvm"
+      ]
+    }
   }
 }
