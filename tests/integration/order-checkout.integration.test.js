@@ -380,6 +380,101 @@ describe('Order checkout integration flow', () => {
     )).toBe(true);
   });
 
+  it('persists the coupon and charges ECPay the discounted total', async () => {
+    const { token } = await registerMember('coupon-order@example.com');
+    await addProductToCart(token, primaryProduct.id, 2);
+
+    const response = await request(app)
+      .post('/api/orders')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ ...ORDER_PAYLOAD, couponCode: 'spring10' });
+
+    // 1400 - 140 + 510
+    expectEnvelope(response, 201);
+    const amounts = {
+      subtotal: 1400,
+      discount: 140,
+      coupon_code: 'SPRING10',
+      shipping_fee: 510,
+      total_amount: 1770
+    };
+    expect(response.body.data).toMatchObject(amounts);
+    const orderId = response.body.data.id;
+    expect(db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId)).toMatchObject(amounts);
+
+    const paymentPage = await request(app).get(`/ecpay/payment/${orderId}`);
+    expect(parseHiddenInputs(paymentPage.text).TotalAmount).toBe('1770');
+  });
+
+  it('uses the discounted subtotal for the free shipping threshold', async () => {
+    const { token } = await registerMember('coupon-shipping@example.com');
+
+    // 1550 - 100 = 1450 pays the base fee; 1600 - 100 = 1500 ships free
+    for (const [price, shippingFee, totalAmount] of [[1550, 120, 1570], [1600, 0, 1500]]) {
+      const product = createProduct({ price });
+      await addProductToCart(token, product.id, 1);
+      const response = await request(app)
+        .post('/api/orders')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          ...ORDER_PAYLOAD,
+          shippingMethod: 'home_delivery',
+          isRemoteArea: false,
+          isExpress: false,
+          couponCode: 'FLOWER100'
+        });
+
+      expectEnvelope(response, 201);
+      expect(response.body.data).toMatchObject({
+        subtotal: price, discount: 100, shipping_fee: shippingFee, total_amount: totalAmount
+      });
+    }
+  });
+
+  it('stores no coupon when the code is omitted or blank', async () => {
+    const { token } = await registerMember('no-coupon@example.com');
+
+    for (const extra of [{}, { couponCode: null }, { couponCode: '' }]) {
+      await addProductToCart(token, primaryProduct.id, 1);
+      const response = await request(app)
+        .post('/api/orders')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ ...ORDER_PAYLOAD, ...extra });
+
+      expectEnvelope(response, 201);
+      expect(response.body.data).toMatchObject({
+        subtotal: 700, discount: 0, coupon_code: null, total_amount: 1210
+      });
+    }
+  });
+
+  it('changes nothing when the coupon cannot be used', async () => {
+    const { token, user } = await registerMember('bad-coupon@example.com');
+    await addProductToCart(token, primaryProduct.id, 1);
+
+    const cases = [
+      ['NOT-A-COUPON', 'COUPON_INVALID'],
+      ['SUMMER50', 'COUPON_EXPIRED'],
+      ['FLOWER100', 'COUPON_NOT_ELIGIBLE'],
+      [['SPRING10'], 'VALIDATION_ERROR'],
+      [100, 'VALIDATION_ERROR']
+    ];
+    for (const [couponCode, error] of cases) {
+      const response = await request(app)
+        .post('/api/orders')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ ...ORDER_PAYLOAD, couponCode });
+
+      expectEnvelope(response, 400);
+      expect(response.body.data).toBeNull();
+      expect(response.body.error).toBe(error);
+    }
+
+    expect(db.prepare('SELECT COUNT(*) AS count FROM orders').get().count).toBe(0);
+    expect(db.prepare('SELECT stock FROM products WHERE id = ?').get(primaryProduct.id).stock).toBe(10);
+    expect(db.prepare('SELECT quantity FROM cart_items WHERE user_id = ?').get(user.id).quantity).toBe(1);
+  });
+
   it('keeps the order pending when mocked ECPay reports unpaid', async () => {
     const { token, order } = await createPendingOrder(primaryProduct, 'ecpay-pending@example.com');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({

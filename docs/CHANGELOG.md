@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+- 結帳優惠碼：`POST /api/orders` 可傳入 `couponCode`，訂單記錄 `coupon_code` 與 `discount`，免運門檻改以折扣後小計判斷；規則集中於 `src/utils/coupon.js`
+- 會員與後台訂單詳情顯示優惠折抵金額
+
 ### Changed
 - 抽出 `src/services/orderService.js`（訂單查詢、序列化與建單 transaction）與 `src/services/paymentService.js`（QueryTradeInfo 結果判斷與付款狀態更新）
 - 新增 `src/utils/validators.js` 統一路由輸入驗證；Shipping 模組改以規則表描述，單元測試改為 table-driven
