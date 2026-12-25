@@ -81,7 +81,7 @@ describe('Regression tests for the five main errors', () => {
       .set('Authorization', `Bearer ${intruder.token}`);
 
     expect(response.status).toBe(404);
-    expect(response.body).toMatchObject({ data: null, error: 'NOT_FOUND' });
+    expect(response.body).toMatchObject({ data: null, error: 'NOT_FOUND', message: expect.any(String) });
   });
 
   it.each([
@@ -141,7 +141,7 @@ describe('Regression tests for the five main errors', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(response.status).toBe(500);
-    expect(response.body).toMatchObject({ data: null, error: 'ECPAY_QUERY_ERROR' });
+    expect(response.body).toMatchObject({ data: null, error: 'ECPAY_QUERY_ERROR', message: expect.any(String) });
     expect(db.prepare('SELECT status FROM orders WHERE id = ?').get(order.id).status).toBe('pending');
   });
 
@@ -156,7 +156,7 @@ describe('Regression tests for the five main errors', () => {
       .send({ quantity });
 
     expect(response.status).toBe(400);
-    expect(response.body).toMatchObject({ data: null, error: 'VALIDATION_ERROR' });
+    expect(response.body).toMatchObject({ data: null, error: 'VALIDATION_ERROR', message: expect.any(String) });
     expect(db.prepare('SELECT quantity FROM cart_items WHERE id = ?').get(item.id).quantity).toBe(3);
     expect(db.prepare('SELECT stock FROM products WHERE id = ?').get(product.id).stock).toBe(10);
   });

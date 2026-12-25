@@ -107,7 +107,8 @@
     │   └── integrationGlobalSetup.mjs # 原 database.sqlite 雜湊守衛
     ├── integration/
     │   ├── helpers.js               # fixture、DB reset 與查詢輔助
-    │   └── order-checkout.integration.test.js # 結帳、DB、回滾、ECPay 整合測試
+    │   ├── order-checkout.integration.test.js # 結帳、DB、回滾、ECPay 整合測試
+    │   └── five-errors.integration.test.js # 五個主要錯誤的回歸測試
     ├── e2e/
     │   ├── global-setup.js          # 僅探測既有服務，不啟動伺服器
     │   └── ecpay-atm-payment.spec.js # UI 建單與綠界土地銀行付款 E2E
